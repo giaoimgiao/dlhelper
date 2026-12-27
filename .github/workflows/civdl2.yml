@@ -1,0 +1,20 @@
+name: civdl2
+on:
+  workflow_dispatch:
+    inputs:
+      hf_token:
+        required: true
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: download lora
+        run: |
+          curl -sSL --max-time 900 -H 'Cookie: __Host-civ-token=eyJhbGciOiJFUzI1NiIsImtpZCI6ImNpdml0YWktZGV2LTIwMjYtMDYtZWMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiIyOTIyMzYxIiwic2lnbmVkQXQiOjE3OTgzODc0Nzc2ODcsImlhdDAiOjE3OTgyOTQ3ODIzMjYsInNpZCI6IjIwMTZiM2Q4LWQ4YTAtNGQwNC1hOWU0LWUyNTg2ZjAzODk5MyIsImlhdCI6MTc5ODM4NzQ3NywiZXhwIjoxODAwOTc5NDc3LCJqdGkiOiI4ZTYyMmRkMi1lODIxLTQ4NWItYmY2YS0yNWIwNjMwNzBmYWIiLCJpc3MiOiJodHRwczovL2F1dGguY2l2aXRhaS5jb20ifQ.q3LWnHOm-LGSknyHN8zQAfYHClWTx17RYteKeafEmdxa2w9zSUWZjsKoWc7ofarZJX23CZndvPEj2IbAimAFkw' -H 'User-Agent: Mozilla/5.0' -o lora.safetensors 'https://civitai.com/api/download/models/3528088'
+          ls -la lora.safetensors
+      - name: upload to hf
+        env:
+          HF_TOKEN: ${{ inputs.hf_token }}
+        run: |
+          pip install -q huggingface_hub
+          python3 -c "import os; import huggingface_hub as h; api=h.HfApi(); t=os.environ['HF_TOKEN']; api.create_repo('giaoimgiao/imgdl', repo_type='model', exist_ok=True, token=t); api.upload_file(path_or_fileobj='lora.safetensors', path_in_repo='lora.safetensors', repo_id='giaoimgiao/imgdl', token=t); print('UPLOADED_OK')"
